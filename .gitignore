@@ -1,0 +1,13 @@
+kit/
+kit.tar.gz
+STATUS.md
+CODEX-BRIEF.md
+prompt-user.txt
+bundle.tar.gz
+bundle.log
+check.log
+submit.log
+grade-local*.log
+muse-usage.jsonl
+out/
+tmp/
