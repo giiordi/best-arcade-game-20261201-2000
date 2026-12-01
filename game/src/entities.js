@@ -12,7 +12,7 @@ export function asteroid(random, wave, ship, edge = false) {
   }
   if (edge) x = random() > 0.5 ? FIELD.left - 65 : FIELD.right + 65;
   const heading = random() * Math.PI * 2;
-  return { x, y, r: 24 + random() * 29, vx: Math.cos(heading) * level.speed * (0.7 + random() * 0.6), vy: Math.sin(heading) * level.speed * 0.7, rotation: random() * 6.28, spin: (random() - 0.5) * 0.5, vertices: Array.from({ length: 10 }, () => 0.75 + random() * 0.25), craters: Array.from({ length: 4 }, () => ({ x: (random() - 0.5) * 0.95, y: (random() - 0.5) * 0.95, r: 0.09 + random() * 0.12 })) };
+  return { x, y, r: 24 + random() * 29, vx: Math.cos(heading) * level.speed * (0.7 + random() * 0.6), vy: Math.sin(heading) * level.speed * 0.7, rotation: random() * 6.28, spin: (random() - 0.5) * 0.5, vertices: Array.from({ length: 10 }, () => 0.75 + random() * 0.25), craters: Array.from({ length: 4 }, () => ({ x: (random() - 0.5) * 0.95, y: (random() - 0.5) * 0.95, r: 0.09 + random() * 0.12 })), nearMissAwarded: false, hit: false, shattered: false };
 }
 export function cargo(random, rocks, gold = false) {
   let x = 100 + random() * 1080, y = 190 + random() * 430;
@@ -62,6 +62,21 @@ export function move(state, input, dt) {
   state.particles = state.particles.filter(p => p.life > 0);
   for (const p of state.labels) { p.y -= dt * 27; p.life -= dt; }
   state.labels = state.labels.filter(p => p.life > 0);
+}
+export function asteroidCollisionGap(ship, rock) {
+  return distance(ship, rock) - (ship.r + rock.r * 0.83);
+}
+export function markAsteroidHit(rock) { rock.hit = true; }
+export function markAsteroidShattered(rock) { rock.shattered = true; }
+export function detectNearMisses(state, threshold = 28) {
+  if (state.mode !== 'playing' || state.lives <= 0 || state.frozen) return [];
+  const nearMisses = [];
+  for (const rock of state.rocks) {
+    if (rock.nearMissAwarded || rock.hit || rock.shattered) continue;
+    const gap = asteroidCollisionGap(state.ship, rock);
+    if (gap > 0 && gap <= threshold) { rock.nearMissAwarded = true; nearMisses.push(rock); }
+  }
+  return nearMisses;
 }
 export function burst(state, x, y, color, random, count = 16) {
   for (let i = 0; i < count; i++) { const angle = random() * 6.28, speed = 25 + random() * 150; state.particles.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life: 0.3 + random() * 0.5, color }); }

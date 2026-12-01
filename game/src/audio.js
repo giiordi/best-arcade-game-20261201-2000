@@ -13,6 +13,7 @@ function tone(hz, duration, type, delay = 0, end = hz, volume = 0.045) {
 }
 export function sound(name) {
   if (name === 'collect') { tone(660, 0.09, 'sine', 0, 990); tone(1320, 0.12, 'sine', 0.05); }
+  if (name === 'nearMiss') tone(1760, 0.075, 'sine', 0, 2200, 0.04);
   if (name === 'gold') { [660, 880, 1320].forEach((v, i) => tone(v, 0.16, 'triangle', i * 0.06)); }
   if (name === 'hit') tone(120, 0.32, 'sawtooth', 0, 28, 0.065);
   if (name === 'pulse') tone(330, 0.24, 'triangle', 0, 45);

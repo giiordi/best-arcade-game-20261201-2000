@@ -99,7 +99,7 @@ export function render(ctx, state) {
   for (const p of state.particles) { ctx.globalAlpha = Math.min(1, p.life * 2); ctx.fillStyle = p.color; ctx.fillRect(p.x, p.y, 3, 3); } ctx.globalAlpha = 1;
   if (state.mode !== 'over' && (state.ship.invincible === 0 || Math.sin(time * 25) > -0.3 || state.frozen)) drawTug(ctx, state.ship, time);
   if (state.pulse > 0) { ctx.lineWidth = 3; circle(ctx, state.ship.x, state.ship.y, (1 - state.pulse / 0.4) * 132, null, '#9aeee8'); }
-  for (const label of state.labels) text(ctx, label.text, label.x, label.y, 22, label.color, 800, 'center');
+  for (const label of state.labels) text(ctx, label.text, label.x, label.y, label.size || 22, label.color, 800, 'center');
   ctx.restore(); footer(ctx, state);
   if (state.frozen && state.mode === 'playing') {
     text(ctx, 'DEBRIS DASH', 64, 212, 30, C.paper, 900); text(ctx, 'ORBITAL JANITOR', 65, 236, 12, C.cyan);

@@ -1,5 +1,6 @@
-import { tug, populate, move, distance, cargo, burst } from './entities.js';
+import { tug, populate, move, distance, cargo, burst, markAsteroidHit, markAsteroidShattered } from './entities.js';
 import { seedRandom, collect, RULES } from './waves.js';
+import { handleNearMisses } from './near-miss.js';
 import { render, updateHud } from './render.js';
 import { unlock, sound, toggleMute } from './audio.js';
 
@@ -43,7 +44,7 @@ function pulse() {
   state.score -= RULES.pulse; state.cooldown = 3; state.pulse = 0.4; sound('pulse');
   let closest = null, gap = Infinity;
   for (const rock of state.rocks) { const d = distance(rock, state.ship) - rock.r; if (d < 132 && d < gap) { closest = rock; gap = d; } }
-  if (closest) { burst(state, closest.x, closest.y, '#efb456', random, 34); state.rocks.splice(state.rocks.indexOf(closest), 1); }
+  if (closest) { markAsteroidShattered(closest); burst(state, closest.x, closest.y, '#efb456', random, 34); state.rocks.splice(state.rocks.indexOf(closest), 1); }
 }
 function togglePause() { if (!state.frozen && (state.mode === 'playing' || state.mode === 'paused')) { state.mode = state.mode === 'paused' ? 'playing' : 'paused'; input.keys.clear(); input.down = false; } }
 function toggleSound() { unlock(); const muted = toggleMute(); const button = document.getElementById('mute'); button.textContent = `SOUND ${muted ? 'OFF' : 'ON'} [M]`; button.setAttribute('aria-pressed', String(muted)); }
@@ -69,6 +70,7 @@ function update(dt) {
   if (state.frozen || state.mode !== 'playing') return;
   state.time += dt; state.cooldown = Math.max(0, state.cooldown - dt); state.pulse = Math.max(0, state.pulse - dt); state.banner = Math.max(0, state.banner - dt);
   move(state, input, dt);
+  handleNearMisses(state, sound);
   for (let i = state.pods.length - 1; i >= 0; i--) {
     const pod = state.pods[i];
     if (distance(state.ship, pod) < state.ship.r + pod.r) {
@@ -81,6 +83,7 @@ function update(dt) {
   }
   if (state.ship.invincible <= 0) {
     for (const rock of state.rocks) if (distance(state.ship, rock) < state.ship.r + rock.r * 0.83) {
+      markAsteroidHit(rock);
       state.lives--; state.ship.invincible = 2.2; state.ship.stun = 0.55; sound('hit'); burst(state, state.ship.x, state.ship.y, '#f5785e', random, 28);
       document.getElementById('accessible').textContent = `${state.lives} lives remaining`;
       if (state.lives <= 0) { state.mode = 'over'; sound('over'); document.getElementById('accessible').textContent = `Game over. Score ${state.score}. Press R to restart.`; }

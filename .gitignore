@@ -11,3 +11,4 @@ grade-local*.log
 muse-usage.jsonl
 out/
 tmp/
+CODEX-REVISION-BRIEF.md
